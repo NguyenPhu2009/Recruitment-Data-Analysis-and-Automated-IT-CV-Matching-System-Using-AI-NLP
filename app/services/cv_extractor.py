@@ -1,6 +1,8 @@
 import pymupdf as fitz
 import pdfplumber
 import re
+from datetime import datetime
+
 
 def validate_extraction(text: str) -> dict:
     if not text:
@@ -72,3 +74,66 @@ def extract_fallback_pdfplumber(pdf_path):
         print(f"[Error] Không thể đọc CV bằng cả 2 thư viện: {e}")
 
     return text.strip()
+
+
+def extract_experience(text: str) -> float:
+    """
+    Trích xuất tổng số năm kinh nghiệm từ văn bản CV.
+    Trả về số thực (float) đại diện cho số năm.
+    """
+    if not text:
+        return 0.0
+
+    text_lower = text.lower()
+
+    # 1. Ưu tiên tìm khai báo trực tiếp (vd: 3 years experience, 2.5 năm kinh nghiệm)
+    direct_exp_pattern = r'(\d+(?:\.\d+)?)\s*(?:\+|-)?\s*(?:years?|năm)\s*(?:of\s*)?(?:experience|kinh\s*nghiệm)'
+    direct_matches = re.findall(direct_exp_pattern, text_lower)
+    if direct_matches:
+        try:
+            # Lấy số lớn nhất đề phòng có nhiều cụm (vd: "5 years exp in IT, 3 years in Python")
+            return round(max([float(m) for m in direct_matches]), 1)
+        except ValueError:
+            pass
+
+    # 2. Quét các khoảng thời gian nếu không có khai báo trực tiếp
+    # Pattern bắt định dạng: MM/YYYY - MM/YYYY, YYYY đến YYYY, MM/YYYY to Present
+    date_range_pattern = r'((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|tháng)?\s*\d{1,2}[-/]\d{4}|\d{4})\s*(?:-|–|to|đến)\s*((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|tháng)?\s*\d{1,2}[-/]\d{4}|\d{4}|present|now|hiện tại|nay)'
+
+    matches = re.findall(date_range_pattern, text_lower)
+    if not matches:
+        return 0.0
+
+    current_year = datetime.now().year
+    current_month = datetime.now().month
+    total_months = 0
+
+    def parse_date(date_str, is_end_date=False):
+        # Lọc bỏ chữ, chỉ giữ lại số và dấu phân cách
+        date_str = re.sub(r'[a-zà-ỹ\s]', '', date_str).strip()
+        parts = re.split(r'[-/]', date_str)
+        try:
+            if len(parts) == 2:  # Định dạng MM/YYYY
+                return int(parts[1]), int(parts[0])
+            elif len(parts) == 1 and len(parts[0]) == 4:  # Định dạng YYYY
+                return int(parts[0]), 12 if is_end_date else 1
+        except ValueError:
+            pass
+        return None, None
+
+    for start_str, end_str in matches:
+        start_year, start_month = parse_date(start_str)
+
+        if any(keyword in end_str for keyword in ['present', 'now', 'hiện tại', 'nay']):
+            end_year, end_month = current_year, current_month
+        else:
+            end_year, end_month = parse_date(end_str, is_end_date=True)
+
+        if start_year and end_year:
+            # Kiểm tra logic thời gian (không quá khứ quá xa, không nghịch lý năm bắt đầu > năm kết thúc)
+            if 1950 <= start_year <= current_year and 1950 <= end_year <= current_year and start_year <= end_year:
+                months = (end_year - start_year) * 12 + (end_month - (start_month or 1))
+                if months > 0:
+                    total_months += months
+
+    return round(total_months / 12.0, 1)

@@ -1,14 +1,14 @@
 import os
 import pickle
 import re
-import numpy as np
 from gensim.models import KeyedVectors
 from sklearn.metrics.pairwise import cosine_similarity
 
 # Import hàm trích xuất kỹ năng
 from app.services.skill_extractor import extract_skills_from_text
 
-# Nếu có hàm tính kinh nghiệm: from app.services.cv_extractor import extract_experience
+# Import hàm tính kinh nghiệm đã được hoàn thiện
+from app.services.cv_extractor import extract_experience
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FASTTEXT_PATH = os.path.join(BASE_DIR, 'models_repository', 'fasttext_model.kv')
@@ -24,7 +24,7 @@ class AIModelLoader:
     def get_fasttext(cls):
         if cls._fasttext_wv is None and os.path.exists(FASTTEXT_PATH):
             print("⏳ Lazy Loading: Đang nạp KeyedVectors vào RAM...")
-            cls._fasttext_wv = KeyedVectors.load(FASTTEXT_PATH)
+            cls._fasttext_wv = KeyedVectors.load(FASTTEXT_PATH, mmap='r')
         return cls._fasttext_wv
 
     @classmethod
@@ -143,7 +143,13 @@ class AIMatchingEngine:
         semantic_score = semantic_result["score"]
 
         # 4. Tính Exp Score (Trọng số: 10%)
-        exp_score = 100.0  # Tạm gán, cập nhật lại nếu bạn đã xử lý xong hàm trích xuất kinh nghiệm
+        cv_years = extract_experience(cv_text)
+        jd_years_required = extract_experience(job_jd_text)
+
+        if jd_years_required == 0:
+            exp_score = 100.0
+        else:
+            exp_score = min((cv_years / jd_years_required) * 100, 100.0)
 
         # 5. Tổng hợp Overall Score
         overall_score = (0.6 * skill_score) + (0.3 * semantic_score) + (0.1 * exp_score)
@@ -152,7 +158,7 @@ class AIMatchingEngine:
             "overall_score": round(overall_score, 1),
             "skill_score": round(skill_score, 1),
             "semantic_score": semantic_score,
-            "exp_score": exp_score,
+            "exp_score": round(exp_score, 1),
             "matched_skills": matched_skills,
             "missing_skills": missing_skills,
             "method_used": semantic_result["method"],
