@@ -5,7 +5,6 @@ import time
 import os
 from dotenv import load_dotenv
 
-# Tải cấu hình từ file .env
 load_dotenv()
 
 DB_USER = os.environ.get('DB_USER', 'root')
@@ -16,12 +15,10 @@ DB_NAME = os.environ.get('DB_NAME', 'ats_db')
 
 engine = create_engine(f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?charset=utf8mb4")
 
-# Bọc 3 lần để nhảy lùi từ src/database/ ra thư mục gốc dự án
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 input_file = os.path.join(BASE_DIR, 'data', 'processed', 'clean_all_jobs.csv')
 
 try:
-    print(f"--- ĐANG ĐỌC FILE: {input_file} ---")
     df = pd.read_csv(input_file, encoding='utf-8')
 
     column_mapping = {
@@ -36,7 +33,6 @@ try:
     columns_in_sql = list(column_mapping.values())
     df = df[[col for col in columns_in_sql if col in df.columns]]
 
-    # Pipeline làm sạch dữ liệu
     if 'salary_min' in df.columns:
         df['salary_min'] = pd.to_numeric(df['salary_min'], errors='coerce')
     if 'salary_max' in df.columns:
@@ -55,20 +51,17 @@ try:
     df = df.replace({np.nan: None})
     df = df.where(pd.notnull(df), None)
 
-    print(f"\n--- ĐANG XÓA SẠCH DỮ LIỆU CŨ TẠI BẢNG Job_Postings ---")
     with engine.begin() as conn:
         conn.execute(text("SET FOREIGN_KEY_CHECKS=0;"))
         conn.execute(text("TRUNCATE TABLE Job_Postings;"))
         conn.execute(text("SET FOREIGN_KEY_CHECKS=1;"))
         print("-> Đã xóa dữ liệu cũ thành công.")
 
-    print(f"\n--- ĐANG ĐẨY DỮ LIỆU MỚI VÀO BẢNG Job_Postings ---")
     start_time = time.time()
     df.to_sql(name='job_postings', con=engine, if_exists='append', index=False)
     end_time = time.time()
 
-    print(f"🎉 Nạp thành công {len(df)} dòng dữ liệu chuẩn xác.")
-    print(f"⏱️ Thời gian thực thi: {round(end_time - start_time, 2)} giây.")
+    print(f"Nạp thành công {len(df)} dòng dữ liệu chuẩn xác.")
 
 except Exception as e:
-    print(f"❌ [LỖI]: {e}")
+    print(f"Lỗi: {e}")

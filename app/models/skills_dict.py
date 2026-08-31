@@ -13,9 +13,9 @@ class SkillsDict(db.Model):
     __tablename__ = 'Skills_Dict'
 
     skill_id = db.Column(db.Integer, primary_key=True)
-    skill_name = db.Column(NVARCHAR(255), nullable=False)
-    skill_category = db.Column(NVARCHAR(255))
-    normalized_form = db.Column(NVARCHAR(255))
+    skill_name = db.Column(NVARCHAR(100), nullable=False)
+    skill_category = db.Column(NVARCHAR(100))
+    normalized_form = db.Column(NVARCHAR(100))
 
     def __repr__(self):
         return f"<Skill {self.skill_name}>"

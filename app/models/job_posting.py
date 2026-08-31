@@ -31,5 +31,10 @@ class JobPosting(db.Model):
     skills = db.relationship('SkillsDict', secondary='Job_Skill', lazy='subquery',
                              backref=db.backref('jobs', lazy=True))
 
+    histories = db.relationship('CVMatchingHistory',
+                                backref='job',
+                                lazy=True,
+                                passive_deletes=True)
+
     def __repr__(self):
         return f"<Job {self.job_id} - {self.title}>"

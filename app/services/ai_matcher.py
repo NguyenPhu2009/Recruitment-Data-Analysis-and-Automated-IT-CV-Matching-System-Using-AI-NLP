@@ -3,11 +3,7 @@ import pickle
 import re
 from gensim.models import KeyedVectors
 from sklearn.metrics.pairwise import cosine_similarity
-
-# Import hàm trích xuất kỹ năng
 from app.services.skill_extractor import extract_skills_from_text
-
-# Import hàm tính kinh nghiệm đã được hoàn thiện
 from app.services.cv_extractor import extract_experience
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -16,39 +12,35 @@ TFIDF_PATH = os.path.join(BASE_DIR, 'models_repository', 'tfidf_model.pkl')
 
 
 class AIModelLoader:
-    """Singleton Pattern để Lazy Load Model (Giải quyết lỗi OOM RAM)"""
     _fasttext_wv = None
     _tfidf = None
 
     @classmethod
     def get_fasttext(cls):
         if cls._fasttext_wv is None and os.path.exists(FASTTEXT_PATH):
-            print("⏳ Lazy Loading: Đang nạp KeyedVectors vào RAM...")
+            print("Lazy Loading: Đang nạp KeyedVectors vào RAM...")
             cls._fasttext_wv = KeyedVectors.load(FASTTEXT_PATH, mmap='r')
         return cls._fasttext_wv
 
     @classmethod
     def get_tfidf(cls):
         if cls._tfidf is None and os.path.exists(TFIDF_PATH):
-            print("⏳ Lazy Loading: Đang nạp TF-IDF Vectorizer vào RAM...")
+            print("Lazy Loading: Đang nạp TF-IDF Vectorizer vào RAM...")
             with open(TFIDF_PATH, 'rb') as f:
                 cls._tfidf = pickle.load(f)
         return cls._tfidf
 
 
 def preprocess_for_model(text: str) -> list:
-    """Tiền xử lý văn bản: giữ lại các từ khóa đặc thù IT trước khi xóa ký tự đặc biệt"""
     if not text:
         return []
     text = text.lower()
 
-    # Giữ nguyên các token đặc thù IT
     text = re.sub(r'c#', 'c_sharp', text)
     text = re.sub(r'c\+\+', 'cplusplus', text)
     text = re.sub(r'\.net', 'dotnet', text)
     text = re.sub(r'node\.js', 'nodejs', text)
 
-    # Xóa ký tự không phải chữ/số
     text = re.sub(r'[^a-z0-9_a-záàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ\s]', ' ', text)
     tokens = text.split()
     return [t for t in tokens if len(t) > 1]
@@ -67,11 +59,9 @@ def calculate_semantic_similarity(cv_text: str, jd_text: str, matched_skills: li
     cv_tokens = preprocess_for_model(cv_text)
     jd_tokens = preprocess_for_model(jd_text)
 
-    # Lọc bỏ các từ khóa Hard-match (skill_score) đã khớp
     filtered_cv = [t for t in cv_tokens if t not in matched_skills]
     filtered_jd = [t for t in jd_tokens if t not in matched_skills]
 
-    # Nếu sau khi lọc không còn từ nào để so sánh
     if not filtered_cv or not filtered_jd:
         return {"score": 0.0, "method": "none", "oov_rate": 0.0}
 
@@ -80,7 +70,6 @@ def calculate_semantic_similarity(cv_text: str, jd_text: str, matched_skills: li
 
     avg_oov = ((cv_oov / len(filtered_cv)) + (jd_oov / len(filtered_jd))) / 2
 
-    # Logic tự động chuyển đổi mô hình
     if avg_oov <= 0.30:
         distance = wv_model.wmdistance(filtered_cv, filtered_jd)
         if distance == float('inf'):
@@ -89,7 +78,6 @@ def calculate_semantic_similarity(cv_text: str, jd_text: str, matched_skills: li
             semantic_score = (1 / (1 + distance)) * 100
         method_used = "wmd_fasttext"
     else:
-        # Tỷ lệ OOV cao (>30%) -> Fallback sang TF-IDF
         if tfidf_vectorizer:
             cv_joined = ' '.join(filtered_cv)
             jd_joined = ' '.join(filtered_jd)
@@ -107,8 +95,6 @@ def calculate_semantic_similarity(cv_text: str, jd_text: str, matched_skills: li
 
 
 class AIMatchingEngine:
-    """Lớp điều phối toàn bộ luồng xử lý Match CV"""
-
     def analyze_matching(self, cv_text: str, job_jd_text: str) -> dict:
         if not cv_text or not job_jd_text:
             return {
@@ -122,11 +108,9 @@ class AIMatchingEngine:
                 "oov_rate": 0.0
             }
 
-        # 1. Trích xuất kỹ năng On-the-fly từ CV và JD
         jd_skills = extract_skills_from_text(job_jd_text)
         cv_skills = extract_skills_from_text(cv_text)
 
-        # 2. Tính Skill Score (Trọng số: 60%)
         jd_skills_set = set(jd_skills)
         cv_skills_set = set(cv_skills)
 
@@ -138,11 +122,9 @@ class AIMatchingEngine:
         else:
             skill_score = 0.0
 
-        # 3. Tính Semantic Score (Trọng số: 30%)
         semantic_result = calculate_semantic_similarity(cv_text, job_jd_text, matched_skills)
         semantic_score = semantic_result["score"]
 
-        # 4. Tính Exp Score (Trọng số: 10%)
         cv_years = extract_experience(cv_text)
         jd_years_required = extract_experience(job_jd_text)
 
@@ -151,7 +133,6 @@ class AIMatchingEngine:
         else:
             exp_score = min((cv_years / jd_years_required) * 100, 100.0)
 
-        # 5. Tổng hợp Overall Score
         overall_score = (0.6 * skill_score) + (0.3 * semantic_score) + (0.1 * exp_score)
 
         return {
@@ -165,6 +146,4 @@ class AIMatchingEngine:
             "oov_rate": semantic_result["oov_rate"]
         }
 
-
-# Khởi tạo biến engine để gọi ở file route (ai_engine.analyze_matching...)
 ai_engine = AIMatchingEngine()

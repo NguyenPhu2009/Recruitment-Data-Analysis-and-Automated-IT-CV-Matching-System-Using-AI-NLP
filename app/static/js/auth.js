@@ -1,7 +1,6 @@
-// Hàm kiểm tra trạng thái đăng nhập
 async function checkAuthStatus() {
     try {
-        const res = await fetch('/api/auth/me'); // Cập nhật URL
+        const res = await fetch('/api/auth/me');
         const data = await res.json();
         if (data.is_logged_in) {
             updateNavForLoggedInUser(data.user);
@@ -11,7 +10,6 @@ async function checkAuthStatus() {
     }
 }
 
-// Cập nhật góc phải Thanh Navigation khi đã Đăng nhập
 function updateNavForLoggedInUser(user) {
     const navAuth = document.querySelector('.nav-auth');
     if (navAuth) {
@@ -26,7 +24,6 @@ function updateNavForLoggedInUser(user) {
     }
 }
 
-// Hàm gửi request Đăng ký
 async function handleRegister(e) {
     e.preventDefault();
     const fullName = document.getElementById('rg-name').value.trim();
@@ -38,7 +35,7 @@ async function handleRegister(e) {
     if (password !== confirmPassword) { alert('Mật khẩu nhập lại không khớp!'); return; }
 
     try {
-        const response = await fetch('/api/auth/register', {  // Cập nhật URL
+        const response = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ full_name: fullName, email: email, password: password, confirm_password: confirmPassword })
@@ -57,7 +54,6 @@ async function handleRegister(e) {
     }
 }
 
-// Hàm gửi request Đăng nhập
 async function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('li-email').value.trim();
@@ -66,7 +62,7 @@ async function handleLogin(e) {
     if (!email || !password) { alert('Vui lòng nhập đầy đủ Email và Mật khẩu!'); return; }
 
     try {
-        const response = await fetch('/api/auth/login', {  // Cập nhật URL
+        const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: email, password: password })
@@ -85,15 +81,14 @@ async function handleLogin(e) {
     }
 }
 
-// Hàm Đăng xuất
 async function handleLogout() {
     if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
-        await fetch('/api/auth/logout', { method: 'POST' }); // Cập nhật URL
+        await fetch('/api/auth/logout', { method: 'POST' });
         window.location.reload();
     }
 }
 
-// --- TÍNH NĂNG MỚI: Xử lý Đặt lại mật khẩu (Demo) ---
+
 async function handleResetPassword(e) {
     e.preventDefault();
     const email = document.getElementById('rs-email').value.trim();
@@ -120,14 +115,10 @@ async function handleResetPassword(e) {
 
         if (response.ok) {
             alert('Đổi mật khẩu thành công! Bạn có thể đăng nhập ngay bây giờ.');
-
-            // Chuyển về màn hình đăng nhập
             document.getElementById('auth-reset-panel').style.display = 'none';
             document.getElementById('auth-login-panel').style.display = 'block';
             document.getElementById('li-email').value = email;
             document.getElementById('li-pass').value = '';
-
-            // Xóa rỗng form reset
             document.getElementById('rs-email').value = '';
             document.getElementById('rs-pass').value = '';
             document.getElementById('rs-pass2').value = '';
@@ -147,7 +138,6 @@ function setupAuthEvents() {
     const loginBtn = document.querySelector('#auth-login-panel .btn-primary');
     if (loginBtn) loginBtn.addEventListener('click', handleLogin);
 
-    // --- TÍNH NĂNG MỚI: Bắt sự kiện form Đặt lại mật khẩu ---
     const showResetBtn = document.getElementById('btn-show-reset');
     if (showResetBtn) {
         showResetBtn.addEventListener('click', () => {

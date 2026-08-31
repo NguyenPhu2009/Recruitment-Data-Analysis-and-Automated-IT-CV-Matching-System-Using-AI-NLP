@@ -3,10 +3,8 @@
       <h2>Chấm điểm mức độ phù hợp giữa CV và tin tuyển dụng</h2>
     </div>
 
-    <!-- KHỐI NHẬP THÔNG TIN VÀ UPLOAD CV -->
     <div class="match-state is-visible" id="match-upload">
 
-      <!-- Box 1: Nhập Vị trí ứng tuyển (Job Title) -->
       <div class="card" style="padding:32px; margin-bottom: 24px;">
         <h4 style="margin-top:0; margin-bottom: 16px; color: var(--navy);">1. Vị trí ứng tuyển</h4>
         <div class="form-group" style="margin-bottom: 0;">
@@ -14,7 +12,6 @@
         </div>
       </div>
 
-      <!-- Box 2: Dán Mô tả công việc (Job Description) -->
       <div class="card" style="padding:32px; margin-bottom: 24px;">
         <h4 style="margin-top:0; margin-bottom: 16px; color: var(--navy);">2. Mô tả công việc</h4>
         <div class="form-group" style="margin-bottom: 0;">
@@ -22,7 +19,6 @@
         </div>
       </div>
 
-      <!-- Box 3: Tải lên CV của bạn -->
       <div class="card" style="padding:32px;">
         <h4 style="margin-top:0; margin-bottom: 16px; color: var(--navy);">3. Tải lên CV của bạn</h4>
         <div class="dropzone" id="dropzone">
@@ -47,7 +43,6 @@
       </div>
     </div>
 
-    <!-- KHỐI PROCESSING & KẾT QUẢ -->
     <div class="match-state" id="match-processing">
       <div class="card processing-wrap">
         <div class="radar-pulse">
@@ -109,17 +104,14 @@
           </div>
         </div>
 
-        <!-- KHỐI MỚI: MÔ TẢ CÔNG VIỆC -->
         <div class="card suggestion-card">
           <h4 style="color: var(--navy); margin-bottom: 12px;">Mô tả công việc đã nộp</h4>
 
           <div id="match-jd-container" style="font-size: 14px; color: var(--ink-light); line-height: 1.6;">
-            <!-- Đoạn text JD sẽ được giới hạn 3 dòng bằng CSS -->
             <div id="match-jd-text" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: all 0.3s ease;">
               Đang tải nội dung...
             </div>
 
-            <!-- Nút Xem thêm -->
             <button id="toggleJdBtn" style="background: none; border: none; color: var(--teal); font-weight: 600; padding: 4px 0; cursor: pointer; display: none; margin-top: 4px;">
               Xem thêm...
             </button>

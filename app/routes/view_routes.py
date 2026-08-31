@@ -16,7 +16,6 @@ def dashboard():
 
 @view_bp.route('/auth')
 def auth():
-    # Nếu đã đăng nhập thì không cần vào lại trang auth
     if session.get('user_id'):
         return redirect(url_for('views.match'))
     return render_template('pages/auth.html')
@@ -31,11 +30,9 @@ def match():
 def history():
     user_id = session.get('user_id')
 
-    # Nếu chưa đăng nhập, chuyển hướng về trang đăng nhập
     if not user_id:
         return redirect(url_for('views.auth'))
 
-    # Truy vấn trực tiếp lịch sử của user (Không còn phụ thuộc vào bảng Job_Postings)
     history_records = CVMatchingHistory.query.filter_by(user_id=user_id) \
         .order_by(CVMatchingHistory.analyzed_at.desc()).all()
 

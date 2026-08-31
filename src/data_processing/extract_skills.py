@@ -5,7 +5,6 @@ import os
 
 def extract_skills_pipeline():
     skills_data = [
-        # --- 1. Programming / Scripting Languages ---
         {"skill_id": 1, "skill_name": "Python", "skill_category": "Programming Language", "normalized_form": "python",
          "pattern": r"\bpython\b"},
         {"skill_id": 2, "skill_name": "Java", "skill_category": "Programming Language", "normalized_form": "java",
@@ -304,17 +303,12 @@ def extract_skills_pipeline():
     skills_export_df = pd.DataFrame(skills_data)[['skill_id', 'skill_name', 'skill_category', 'normalized_form']]
     dict_output_path = os.path.join(processed_dir, 'Skills_Dict.csv')
     skills_export_df.to_csv(dict_output_path, index=False, encoding='utf-8-sig')
-    print(f"✅ Đã xuất từ điển mở rộng sang: {dict_output_path}")
+    print(f"Đã xuất từ điển mở rộng sang: {dict_output_path}")
 
-    # -----------------------------------------------------------------
-    # 2. THUẬT TOÁN QUÉT VÀ TRÍCH XUẤT (Job_Skill)
-    # -----------------------------------------------------------------
-    # [QUAN TRỌNG] Đổi tên file input theo đúng yêu cầu của người dùng
     input_file = os.path.join(processed_dir, "clean_all_jobs.csv")
-    print(f"--- ĐANG ĐỌC FILE DỮ LIỆU ĐÃ CHUẨN HÓA: {input_file} ---")
 
     if not os.path.exists(input_file):
-        print(f"❌ Thất bại: Không tìm thấy file {input_file}. Hãy kiểm tra lại tiến trình tiền xử lý!")
+        print(f"Thất bại: Không tìm thấy file {input_file}. Hãy kiểm tra lại tiến trình tiền xử lý!")
         return
 
     df = pd.read_csv(input_file)
@@ -346,8 +340,8 @@ def extract_skills_pipeline():
     job_skill_output_path = os.path.join(processed_dir, 'Job_Skill.csv')
     job_skill_df.to_csv(job_skill_output_path, index=False, encoding='utf-8-sig')
 
-    print(f"✅ Hoàn tất! Đã ánh xạ {len(job_skills)} liên kết kỹ năng cho {len(df)} công việc.")
-    print(f"📁 Lưu tại: {job_skill_output_path}")
+    print(f"Hoàn tất! Đã ánh xạ {len(job_skills)} liên kết kỹ năng cho {len(df)} công việc.")
+    print(f"Lưu tại: {job_skill_output_path}")
 
 
 if __name__ == "__main__":

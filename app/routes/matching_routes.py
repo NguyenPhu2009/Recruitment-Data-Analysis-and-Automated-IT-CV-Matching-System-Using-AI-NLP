@@ -35,12 +35,12 @@ def match_cv():
         return jsonify({"status": "error", "message": "Vui lòng dán Mô tả công việc (JD) hợp lệ!"}), 400
 
     job_title = request.form.get('job_title', 'Vị trí tùy chỉnh')
+    job_id = request.form.get('job_id', type=int)
 
-    # BƯỚC UPDATE: Xử lý an toàn tên file và chống ghi đè
     original_filename = file.filename
     safe_name = secure_filename(original_filename)
     if not safe_name:
-        safe_name = "cv_upload.pdf"  # Fallback nếu tên file toàn tiếng Việt bị xóa trắng
+        safe_name = "cv_upload.pdf"
 
     unique_filename = f"{uuid.uuid4().hex}_{safe_name}"
     filepath = os.path.join(UPLOAD_FOLDER, unique_filename)
@@ -59,13 +59,10 @@ def match_cv():
             "message": "Không thể trích xuất văn bản từ PDF này. Vui lòng upload file PDF dạng text (không phải ảnh scan)."
         }), 400
 
-    # 1. Trích xuất kỹ năng On-the-fly từ JD tự nhập
     jd_skills = extract_skills_from_text(jd_text)
 
-    # 2. Lọc kỹ năng khớp / thiếu
     matched_skills, missing_skills = extract_matched_and_missing_skills(cv_text, jd_skills)
 
-    # 3. Chấm điểm Semantic
     ai_result = calculate_semantic_similarity(cv_text, jd_text, matched_skills)
 
     skill_score = round((len(matched_skills) / len(jd_skills) * 100), 1) if jd_skills else 70.0
@@ -81,9 +78,10 @@ def match_cv():
         try:
             history_record = CVMatchingHistory(
                 user_id=user_id,
+                job_id=job_id,
                 job_title=job_title,
                 job_jd=jd_text,
-                cv_filename=original_filename,  # UPDATE: Lưu tên gốc để UI hiện tiếng Việt đẹp mắt
+                cv_filename=original_filename,
                 overall_score=overall_score,
                 skill_score=skill_score,
                 exp_score=exp_score,
@@ -126,6 +124,7 @@ def get_history():
     for r in records:
         history_list.append({
             "result_id": r.result_id,
+            "job_id": r.job_id,
             "job_title": r.job_title if r.job_title else "Vị trí tùy chỉnh",
             "job_jd": r.job_jd if r.job_jd else "Không có dữ liệu JD",
             "company_name": "Tùy chỉnh",

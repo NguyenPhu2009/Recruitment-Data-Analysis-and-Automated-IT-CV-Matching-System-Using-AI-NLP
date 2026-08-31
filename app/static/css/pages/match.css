@@ -79,8 +79,8 @@
     line-height: 1.6;
     border: 2px solid var(--cloud, #e2e8f0);
     border-radius: 12px;
-    background-color: #fafbfc;
-    resize: vertical; /* Cho phép người dùng kéo giãn chiều cao nếu muốn */
+    background-color:
+    resize: vertical;
     transition: all 0.2s ease-in-out;
 }
 

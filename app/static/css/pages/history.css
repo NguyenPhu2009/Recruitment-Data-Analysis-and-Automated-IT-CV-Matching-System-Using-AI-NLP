@@ -2,7 +2,6 @@
 
 table { width: 100%; border-collapse: collapse; }
 
-/* ĐÃ SỬA: Đổi padding từ "0 14px 10px" thành "20px 14px 12px" để đẩy text cách xa viền trên ra */
 th {
     text-align: left;
     font-size: 11.5px;

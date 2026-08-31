@@ -11,5 +11,10 @@ class User(db.Model):
     full_name = db.Column(NVARCHAR(255), nullable=True)
     created_at = db.Column(DateTime, default=datetime.utcnow)
 
+    histories = db.relationship('CVMatchingHistory',
+                                backref='user',
+                                lazy=True,
+                                cascade="all, delete-orphan")
+
     def __repr__(self):
         return f"<User {self.email}>"

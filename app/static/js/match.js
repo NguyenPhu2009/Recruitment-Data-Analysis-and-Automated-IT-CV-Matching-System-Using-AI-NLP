@@ -7,19 +7,16 @@ function showMatchState(name) {
 
 var processingInterval = null;
 
-// Bắt đầu chạy Animation hiển thị tiến trình giả lập trong lúc chờ AI phản hồi
 function startProcessingUI() {
     var steps = [
         "Đang đọc nội dung CV...",
-        "Đang trích xuất văn bản (PyMuPDF / pdfplumber)...",
+        "Đang trích xuất văn bản...",
         "Đang phân tích và so khớp kỹ năng với JD...",
-        "Đang nạp mô hình FastText tính điểm ngữ nghĩa..."
     ];
     var i = 0;
     var label = document.getElementById('processingStatus');
     var bar = document.getElementById('progressFill');
 
-    // Set thời gian chạy bar dài ra (15s) vì AI xử lý có thể mất 2-3 giây
     bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = 'fillbar 15s ease forwards';
     label.textContent = steps[0];
 
@@ -30,7 +27,6 @@ function startProcessingUI() {
     }, 1200);
 }
 
-// Dừng Animation khi có kết quả từ AI
 function stopProcessingUI() {
     clearInterval(processingInterval);
     var bar = document.getElementById('progressFill');
@@ -73,7 +69,6 @@ function buildDial(container, percent, colorHex, size, showTicks) {
     });
 }
 
-// Hàm render dữ liệu THẬT trả về từ API AI (ĐÃ THÊM THAM SỐ jdText)
 function renderResult(data, jdText) {
     var pct = data.overall_score || 0;
     var label = 'Phù hợp tốt', badgeClass = 'badge-moss', color = COLORS.moss;
@@ -81,14 +76,12 @@ function renderResult(data, jdText) {
     if (pct < 50) { label = 'Chưa phù hợp'; badgeClass = 'badge-coral'; color = COLORS.coral; }
     else if (pct < 70) { label = 'Phù hợp trung bình'; badgeClass = 'badge-amber'; color = COLORS.amber; }
 
-    // 1. Cập nhật Điểm tổng (Dial)
     document.getElementById('mainDialPercent').textContent = pct + '%';
     var lbl = document.getElementById('mainDialLabel');
     lbl.textContent = label;
     lbl.className = 'dial-status badge ' + badgeClass;
     buildDial(document.getElementById('mainDial'), pct, color, 220, true);
 
-    // 2. Cập nhật Điểm thành phần (Đã map theo các ID chuẩn bên HTML)
     document.getElementById('score-skill-bar').style.width = (data.skill_score || 0) + '%';
     document.getElementById('score-skill-val').textContent = (data.skill_score || 0) + '%';
 
@@ -98,7 +91,6 @@ function renderResult(data, jdText) {
     document.getElementById('score-exp-bar').style.width = (data.exp_score || 0) + '%';
     document.getElementById('score-exp-val').textContent = (data.exp_score || 0) + '%';
 
-    // 3. Cập nhật Cột Kỹ năng Khớp / Thiếu (Dựa vào ID)
     const matchedList = data.matched_skills || [];
     const missingList = data.missing_skills || [];
 
@@ -108,33 +100,25 @@ function renderResult(data, jdText) {
     document.getElementById('missing-count').textContent = missingList.length;
     document.getElementById('missing-skills-list').innerHTML = missingList.map(s => `<span class="chip chip-missing"><svg class="icon"><use href="#icon-x"/></svg>${s}</span>`).join('');
 
-    // 4. Xử lý hiển thị JD và nút Xem thêm / Thu gọn
     const jdContainer = document.getElementById('match-jd-text');
     const toggleBtn = document.getElementById('toggleJdBtn');
 
     if (jdContainer && jdText) {
-        // Biến \n thành <br> để giữ đúng format xuống dòng của JD
         jdContainer.innerHTML = jdText.replace(/\n/g, '<br>');
-
-        // Hiện nút Xem thêm...
         toggleBtn.style.display = 'inline-block';
         toggleBtn.textContent = 'Xem thêm...';
 
-        // Gắn sự kiện click
         toggleBtn.onclick = function() {
             if (jdContainer.style.webkitLineClamp === '3') {
-                // Mở rộng: bỏ giới hạn dòng
                 jdContainer.style.webkitLineClamp = 'unset';
                 toggleBtn.textContent = 'Thu gọn';
             } else {
-                // Thu gọn: giới hạn lại 3 dòng
                 jdContainer.style.webkitLineClamp = '3';
                 toggleBtn.textContent = 'Xem thêm...';
             }
         };
     }
 
-    // 5. Xử lý Cảnh báo (Fallback TF-IDF)
     const warningBanner = document.getElementById('warningBanner');
     if(data.warning) {
         warningBanner.style.display = 'flex';
@@ -158,21 +142,19 @@ function setSelectedFile(name) {
     document.getElementById('analyzeBtn').disabled = false;
 }
 
-// Hàm gửi File CV xuống Backend
 async function handleAnalyzeCV() {
     var fileInput = document.getElementById('cvFileInput');
     var jdTextInput = document.getElementById('jd_text');
-    var jobTitleInput = document.getElementById('job_title'); // Lấy element ô input tiêu đề vị trí
+    var jobTitleInput = document.getElementById('job_title');
 
     if (!fileInput.files.length) {
         alert("Vui lòng upload CV của bạn!");
         return;
     }
 
-    // Lấy nội dung văn bản JD
     var jdText = jdTextInput ? jdTextInput.value.trim() : "";
     if (!jdText || jdText.length < 10) {
-        alert("Vui lòng dán Mô tả công việc (JD) hợp lệ vào ô trống! (Tối thiểu 10 ký tự)");
+        alert("Vui lòng dán mô tả công việc hợp lệ vào ô trống!");
         return;
     }
 
@@ -200,7 +182,7 @@ async function handleAnalyzeCV() {
 
         if (response.ok) {
             showMatchState('result');
-            renderResult(result, jdText); // <-- ĐÃ TRUYỀN THÊM jdText VÀO ĐÂY
+            renderResult(result, jdText);
         } else {
             alert("Lỗi hệ thống: " + (result.message || "Không thể phân tích CV"));
             showMatchState('upload');
@@ -248,7 +230,6 @@ function setupMatchEvents() {
         document.getElementById('fileRemove').addEventListener('click', resetDropzone);
     }
 
-    // Load mini dials trong bảng Lịch sử (nếu có)
     document.querySelectorAll('.mini-dial').forEach(function(el) {
         var pct = parseInt(el.dataset.percent, 10);
         var color = COLORS[el.dataset.color] || COLORS.teal;
