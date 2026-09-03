@@ -1,132 +1,183 @@
-﻿skill_id,skill_name,skill_category,normalized_form
-1,Python,Programming Language,python
-2,Java,Programming Language,java
-3,C++,Programming Language,c++
-4,C#,Programming Language,c#
-5,JavaScript,Programming Language,javascript
-6,TypeScript,Programming Language,typescript
-7,PHP,Programming Language,php
-8,Ruby,Programming Language,ruby
-9,Go,Programming Language,golang
-10,Swift,Programming Language,swift
-11,Kotlin,Programming Language,kotlin
-12,SQL,Programming Language,sql
-13,R,Programming Language,r
-14,Scala,Programming Language,scala
-15,Rust,Programming Language,rust
-16,Dart,Programming Language,dart
-17,Objective-C,Programming Language,objective-c
-18,Shell / Bash,Programming Language,shell
-19,Perl,Programming Language,perl
-20,HTML/CSS,Frontend,html/css
-21,ReactJS,Frontend,react
-22,Angular,Frontend,angular
-23,VueJS,Frontend,vue
-24,Next.js,Frontend,nextjs
-25,Nuxt.js,Frontend,nuxtjs
-26,Svelte,Frontend,svelte
-27,Tailwind CSS,Frontend,tailwind
-28,Bootstrap,Frontend,bootstrap
-29,Sass / Less,Frontend,sass
-30,Redux,Frontend,redux
-31,Webpack,Frontend,webpack
-32,Figma / UI Design,UI/UX,figma
-33,Node.js,Backend,nodejs
-34,Express.js,Backend,express
-35,NestJS,Backend,nestjs
-36,Spring Boot,Backend,spring boot
-37,Django,Backend,django
-38,Flask,Backend,flask
-39,FastAPI,Backend,fastapi
-40,ASP.NET,Backend,asp.net
-41,Laravel,Backend,laravel
-42,Ruby on Rails,Backend,ruby on rails
-43,GraphQL,Backend,graphql
-44,gRPC,Backend,grpc
-45,React Native,Mobile,react native
-46,Flutter,Mobile,flutter
-47,Android Native,Mobile,android
-48,iOS Native,Mobile,ios
-49,Xamarin,Mobile,xamarin
-50,Ionic,Mobile,ionic
-51,MySQL,Database,mysql
-52,PostgreSQL,Database,postgresql
-53,Oracle,Database,oracle
-54,SQL Server,Database,sql server
-55,MongoDB,Database,mongodb
-56,Redis,Database,redis
-57,Cassandra,Database,cassandra
-58,Elasticsearch,Database,elasticsearch
-59,DynamoDB,Database,dynamodb
-60,MariaDB,Database,mariadb
-61,Firebase,Database,firebase
-62,Neo4j,Database,neo4j
-63,AWS,Cloud/DevOps,aws
-64,Azure,Cloud/DevOps,azure
-65,Google Cloud,Cloud/DevOps,gcp
-66,Docker,Cloud/DevOps,docker
-67,Kubernetes,Cloud/DevOps,kubernetes
-68,Jenkins,Cloud/DevOps,jenkins
-69,Git,Cloud/DevOps,git
-70,CI/CD,Cloud/DevOps,ci/cd
-71,Linux,Cloud/DevOps,linux
-72,Terraform,Cloud/DevOps,terraform
-73,Ansible,Cloud/DevOps,ansible
-74,Prometheus / Grafana,Cloud/DevOps,monitoring
-75,Nginx / Apache,Cloud/DevOps,web server
-76,Hadoop,Data Engineering,hadoop
-77,Spark,Data Engineering,spark
-78,Kafka,Data Engineering,kafka
-79,Airflow,Data Engineering,airflow
-80,Hive,Data Engineering,hive
-81,Data Warehouse,Data Engineering,dwh
-82,ETL,Data Engineering,etl
-83,Snowflake,Data Engineering,snowflake
-84,BigQuery,Data Engineering,bigquery
-85,Databricks,Data Engineering,databricks
-86,Talend / Pentaho,Data Engineering,data tools
-87,Machine Learning,AI/Data Science,machine learning
-88,AI,AI/Data Science,ai
-89,NLP,AI/Data Science,nlp
-90,Deep Learning,AI/Data Science,deep learning
-91,Computer Vision,AI/Data Science,computer vision
-92,TensorFlow,AI/Data Science,tensorflow
-93,PyTorch,AI/Data Science,pytorch
-94,Scikit-Learn,AI/Data Science,scikit-learn
-95,Keras,AI/Data Science,keras
-96,Pandas / NumPy,AI/Data Science,data wrangling
-97,LLM / Generative AI,AI/Data Science,llm
-98,Power BI,AI/Data Science,power bi
-99,Tableau,AI/Data Science,tableau
-100,MLOps,AI/Data Science,mlops
-101,Automation Testing,QA/Testing,automation test
-102,Manual Testing,QA/Testing,manual test
-103,Selenium,QA/Testing,selenium
-104,Cypress,QA/Testing,cypress
-105,Appium,QA/Testing,appium
-106,JUnit / TestNG,QA/Testing,java testing
-107,Jest / Mocha,QA/Testing,js testing
-108,Postman / API Testing,QA/Testing,api testing
-109,Cyber Security,Security/Network,security
-110,Penetration Testing,Security/Network,pentest
-111,OWASP,Security/Network,owasp
-112,Firewall / VPN,Security/Network,network security
-113,TCP/IP & DNS,Security/Network,networking
-114,SIEM,Security/Network,siem
-115,Unity,Game Dev,unity
-116,Unreal Engine,Game Dev,unreal engine
-117,Solidity,Blockchain,solidity
-118,Smart Contracts,Blockchain,smart contract
-119,Web3 / Ethereum,Blockchain,web3
-120,Agile,Methodology,agile
-121,Scrum,Methodology,scrum
-122,REST API,Concept,rest api
-123,Microservices,Concept,microservices
-124,OOP,Concept,oop
-125,Design Patterns,Concept,design patterns
-126,SOLID Principles,Concept,solid
-127,MVC / MVVM,Concept,mvc
-128,TDD / BDD,Concept,tdd
-129,System Design,Concept,system design
-130,T-SQL,Concept,t-sql
-131,LINQ / Entity Framework,Framework/Library,ef
+﻿skill_id,skill_name,skill_category,normalized_form,pattern
+1,Python,Programming Language,python,\bpython\b
+2,Java,Programming Language,java,\bjava\b
+3,C++,Programming Language,c++,\bc\+\+(?!\+)
+4,C#,Programming Language,c#,\bc#(?!\w)|\bc\s*sharp\b
+5,JavaScript,Programming Language,javascript,\bjavascript\b|\bjs\b
+6,TypeScript,Programming Language,typescript,\btypescript\b|\bts\b
+7,PHP,Programming Language,php,\bphp\b
+8,Ruby,Programming Language,ruby,\bruby\b
+9,Go,Programming Language,golang,\bgo\b|\bgolang\b
+10,Swift,Programming Language,swift,\bswift\b
+11,Kotlin,Programming Language,kotlin,\bkotlin\b
+12,SQL,Programming Language,sql,\bsql\b
+13,R,Programming Language,r,\br\b
+14,Scala,Programming Language,scala,\bscala\b
+15,Rust,Programming Language,rust,\brust\b
+16,Dart,Programming Language,dart,\bdart\b
+17,Objective-C,Programming Language,objective-c,\bobjective-c\b|\bobj-c\b
+18,Shell / Bash,Programming Language,shell,\bshell\b|\bbash\b|\bpowershell\b
+19,Perl,Programming Language,perl,\bperl\b
+132,Elixir,Programming Language,elixir,\belixir\b
+133,MATLAB,Programming Language,matlab,\bmatlab\b
+134,VBA,Programming Language,vba,\bvba\b|\bvisual\s*basic\b
+135,C,Programming Language,c,\bc\b(?!\+)(?!#)
+20,HTML/CSS,Frontend,html/css,\bhtml5?\b|\bcss3?\b
+21,ReactJS,Frontend,react,\breact\b|\breactjs\b
+22,Angular,Frontend,angular,\bangular\b|\bangularjs\b
+23,VueJS,Frontend,vue,\bvue\b|\bvuejs\b
+24,Next.js,Frontend,nextjs,\bnext\.?js\b
+25,Nuxt.js,Frontend,nuxtjs,\bnuxt\.?js\b|\bnuxt\b
+26,Svelte,Frontend,svelte,\bsvelte\b
+27,Tailwind CSS,Frontend,tailwind,\btailwind(?:css)?\b
+28,Bootstrap,Frontend,bootstrap,\bbootstrap\b
+29,Sass / Less,Frontend,sass,\bsass\b|\bless\b|\bscss\b
+30,Redux,Frontend,redux,\bredux\b
+31,Webpack,Frontend,webpack,\bwebpack\b
+32,Figma / UI Design,UI/UX,figma,\bfigma\b|\badobe xd\b|\bsketch\b
+136,Material UI,Frontend,mui,\bmaterial\s*ui\b|\bmui\b
+137,Ant Design,Frontend,ant design,\bant\s*design\b|\bantd\b
+138,Vite,Frontend,vite,\bvite(?:\.js)?\b
+139,Three.js / WebGL,Frontend,three.js,\bthree\.js\b|\bthreejs\b|\bwebgl\b
+33,Node.js,Backend,nodejs,\bnode\.?js\b|\bnode\b
+34,Express.js,Backend,express,\bexpress(?:js|\.js)?\b
+35,NestJS,Backend,nestjs,\bnest(?:js|\.js)?\b
+36,Spring Boot,Backend,spring boot,\bspring\b|\bspring\s*boot\b
+37,Django,Backend,django,\bdjango\b
+38,Flask,Backend,flask,\bflask\b
+39,FastAPI,Backend,fastapi,\bfastapi\b
+40,ASP.NET,Backend,asp.net,\basp\.net\b|(?<!\w)\.net\s*core\b|\bwinforms\b
+41,Laravel,Backend,laravel,\blaravel\b
+42,Ruby on Rails,Backend,ruby on rails,\bruby on rails\b|\brails\b
+43,GraphQL,Backend,graphql,\bgraphql\b
+44,gRPC,Backend,grpc,\bgrpc\b
+140,Hibernate,Backend,hibernate,\bhibernate\b
+141,TypeORM,Backend,typeorm,\btypeorm\b
+142,Sequelize,Backend,sequelize,\bsequelize\b
+143,Mongoose,Backend,mongoose,\bmongoose\b
+144,Symfony,Backend,symfony,\bsymfony\b
+145,CodeIgniter,Backend,codeigniter,\bcodeigniter\b
+45,React Native,Mobile,react native,\breact\s*native\b
+46,Flutter,Mobile,flutter,\bflutter\b
+47,Android Native,Mobile,android,\bandroid\b|\bandroid sdk\b
+48,iOS Native,Mobile,ios,\bios\b|\bios sdk\b
+49,Xamarin,Mobile,xamarin,\bxamarin\b|\bmaui\b
+50,Ionic,Mobile,ionic,\bionic\b
+146,SwiftUI,Mobile,swiftui,\bswiftui\b
+147,Jetpack Compose,Mobile,jetpack compose,\bjetpack\s*compose\b
+51,MySQL,Database,mysql,\bmysql\b
+52,PostgreSQL,Database,postgresql,\bpostgres(?:ql)?\b
+53,Oracle,Database,oracle,\boracle\b
+54,SQL Server,Database,sql server,\bsql\s*server\b|\bmssql\b
+55,MongoDB,Database,mongodb,\bmongo(?:db)?\b
+56,Redis,Database,redis,\bredis\b
+57,Cassandra,Database,cassandra,\bcassandra\b
+58,Elasticsearch,Database,elasticsearch,\belasticsearch\b|\bes\b|\belk\b
+59,DynamoDB,Database,dynamodb,\bdynamodb\b
+60,MariaDB,Database,mariadb,\bmariadb\b
+61,Firebase,Database,firebase,\bfirebase\b
+62,Neo4j,Database,neo4j,\bneo4j\b
+148,SQLite,Database,sqlite,\bsqlite\b
+149,ClickHouse,Database,clickhouse,\bclickhouse\b
+63,AWS,Cloud/DevOps,aws,\baws\b|\bamazon\s*web\s*services\b
+64,Azure,Cloud/DevOps,azure,\bazure\b
+65,Google Cloud,Cloud/DevOps,gcp,\bgcp\b|\bgoogle\s*cloud\b
+66,Docker,Cloud/DevOps,docker,\bdocker\b
+67,Kubernetes,Cloud/DevOps,kubernetes,\bkubernetes\b|\bk8s\b
+68,Jenkins,Cloud/DevOps,jenkins,\bjenkins\b
+69,Git,Cloud/DevOps,git,\bgit\b|\bgithub\b|\bgitlab\b
+70,CI/CD,Cloud/DevOps,ci/cd,\bci/cd\b|\bci\\cd\b
+71,Linux,Cloud/DevOps,linux,\blinux\b|\bubuntu\b|\bcentos\b|\bunix\b
+72,Terraform,Cloud/DevOps,terraform,\bterraform\b
+73,Ansible,Cloud/DevOps,ansible,\bansible\b
+74,Prometheus / Grafana,Cloud/DevOps,monitoring,\bprometheus\b|\bgrafana\b
+75,Nginx / Apache,Cloud/DevOps,web server,\bnginx\b|\bapache\b
+150,GitHub Actions,Cloud/DevOps,github actions,\bgithub\s*actions\b
+151,GitLab CI,Cloud/DevOps,gitlab ci,\bgitlab\s*ci\b
+152,CircleCI,Cloud/DevOps,circleci,\bcircleci\b
+153,Helm,Cloud/DevOps,helm,\bhelm\b
+154,SonarQube,Cloud/DevOps,sonarqube,\bsonarqube\b
+155,Datadog,Cloud/DevOps,datadog,\bdatadog\b
+156,Splunk,Cloud/DevOps,splunk,\bsplunk\b
+76,Hadoop,Data Engineering,hadoop,\bhadoop\b
+77,Spark,Data Engineering,spark,\bspark\b|\bpyspark\b
+78,Kafka,Data Engineering,kafka,\bkafka\b
+79,Airflow,Data Engineering,airflow,\bairflow\b
+80,Hive,Data Engineering,hive,\bhive\b
+81,Data Warehouse,Data Engineering,dwh,\bdwh\b|\bdata\s*warehouse\b
+82,ETL,Data Engineering,etl,\betl\b|\belt\b
+83,Snowflake,Data Engineering,snowflake,\bsnowflake\b
+84,BigQuery,Data Engineering,bigquery,\bbigquery\b
+85,Databricks,Data Engineering,databricks,\bdatabricks\b
+86,Talend / Pentaho,Data Engineering,data tools,\btalend\b|\bpentaho\b
+157,RabbitMQ,Data Engineering,rabbitmq,\brabbitmq\b
+158,ActiveMQ,Data Engineering,activemq,\bactivemq\b
+159,dbt,Data Engineering,dbt,\bdbt\b|\bdata\s*build\s*tool\b
+160,SSIS / SSRS / SSAS,Data Engineering,ssis,\bssis\b|\bssrs\b|\bssas\b
+87,Machine Learning,AI/Data Science,machine learning,\bmachine\s*learning\b|\bml\b
+88,AI,AI/Data Science,ai,\bai\b|\bartificial\s*intelligence\b
+89,NLP,AI/Data Science,nlp,\bnlp\b|\bnatural\s*language\s*processing\b
+90,Deep Learning,AI/Data Science,deep learning,\bdeep\s*learning\b|\bdl\b
+91,Computer Vision,AI/Data Science,computer vision,\bcomputer\s*vision\b|\bcv\b
+92,TensorFlow,AI/Data Science,tensorflow,\btensorflow\b|\btf\b
+93,PyTorch,AI/Data Science,pytorch,\bpytorch\b
+94,Scikit-Learn,AI/Data Science,scikit-learn,\bscikit-learn\b|\bsklearn\b
+95,Keras,AI/Data Science,keras,\bkeras\b
+96,Pandas / NumPy,AI/Data Science,data wrangling,\bpandas\b|\bnumpy\b
+97,LLM / Generative AI,AI/Data Science,llm,\bllm\b|\bgenerative\s*ai\b|\bopenai\b
+98,Power BI,AI/Data Science,power bi,\bpower\s*bi\b
+99,Tableau,AI/Data Science,tableau,\btableau\b
+100,MLOps,AI/Data Science,mlops,\bmlops\b|\bmlflow\b
+161,Hugging Face,AI/Data Science,hugging face,\bhugging\s*face\b
+162,LangChain,AI/Data Science,langchain,\blangchain\b
+163,OpenCV,AI/Data Science,opencv,\bopencv\b
+164,XGBoost / LightGBM,AI/Data Science,xgboost,\bxgboost\b|\blightgbm\b
+165,Matplotlib / Seaborn,AI/Data Science,matplotlib,\bmatplotlib\b|\bseaborn\b
+101,Automation Testing,QA/Testing,automation test,\bautomation\s*test\b|\bautomation\b
+102,Manual Testing,QA/Testing,manual test,\bmanual\s*test\b|\bkiểm thử thủ công\b
+103,Selenium,QA/Testing,selenium,\bselenium\b
+104,Cypress,QA/Testing,cypress,\bcypress\b
+105,Appium,QA/Testing,appium,\bappium\b
+106,JUnit / TestNG,QA/Testing,java testing,\bjunit\b|\btestng\b
+107,Jest / Mocha,QA/Testing,js testing,\bjest\b|\bmocha\b|\bchai\b
+108,Postman / API Testing,QA/Testing,api testing,\bpostman\b|\bapi\s*testing\b|\bswagger\b
+166,Playwright,QA/Testing,playwright,\bplaywright\b
+167,Cucumber,QA/Testing,cucumber,\bcucumber\b
+168,PyTest,QA/Testing,pytest,\bpytest\b
+169,JMeter,QA/Testing,jmeter,\bjmeter\b
+109,Cyber Security,Security/Network,security,\bcyber\s*security\b|\ban toàn thông tin\b|\bbảo mật\b
+110,Penetration Testing,Security/Network,pentest,\bpenetration\s*testing\b|\bpentest\b
+111,OWASP,Security/Network,owasp,\bowasp\b
+112,Firewall / VPN,Security/Network,network security,\bfirewalls?\b|\bvpn\b
+113,TCP/IP & DNS,Security/Network,networking,\btcp/ip\b|\bdns\b|\bwireshark\b
+114,SIEM,Security/Network,siem,\bsiem\b
+170,OAuth / JWT,Security/Network,oauth,\boauth(?:2)?\b|\bjwt\b|\bjson\s*web\s*token\b
+171,IAM,Security/Network,iam,\biam\b|\bidentity\s*and\s*access\s*management\b
+115,Unity,Game Dev,unity,\bunity\b|\bunity3d\b
+116,Unreal Engine,Game Dev,unreal engine,\bunreal\s*engine\b|\bue4\b|\bue5\b
+117,Solidity,Blockchain,solidity,\bsolidity\b
+118,Smart Contracts,Blockchain,smart contract,\bsmart\s*contracts?\b
+119,Web3 / Ethereum,Blockchain,web3,\bweb3(?:\.js)?\b|\bethereum\b
+172,Godot,Game Dev,godot,\bgodot\b
+173,Solana,Blockchain,solana,\bsolana\b
+174,WordPress,CMS/E-commerce,wordpress,\bwordpress\b|\bwp\b
+175,Magento,CMS/E-commerce,magento,\bmagento\b
+176,Shopify,CMS/E-commerce,shopify,\bshopify\b
+177,Salesforce,CMS/E-commerce,salesforce,\bsalesforce\b
+178,Odoo,CMS/E-commerce,odoo,\bodoo\b
+120,Agile,Methodology,agile,\bagile\b
+121,Scrum,Methodology,scrum,\bscrum\b
+122,REST API,Concept,rest api,\brest(?:ful)?\s*api\b|\bapi\b
+123,Microservices,Concept,microservices,\bmicroservices\b
+124,OOP,Concept,oop,\boop\b|\bobject\s*oriented\s*programming\b
+125,Design Patterns,Concept,design patterns,\bdesign\s*patterns?\b
+126,SOLID Principles,Concept,solid,\bsolid\b
+127,MVC / MVVM,Concept,mvc,\bmvc\b|\bmvvm\b|\bmvp\b
+128,TDD / BDD,Concept,tdd,\btdd\b|\bbdd\b
+129,System Design,Concept,system design,\bsystem\s*design\b
+130,T-SQL,Concept,t-sql,\bt-sql\b|\btransact-sql\b
+131,LINQ / Entity Framework,Framework/Library,ef,\blinq\b|\bentity\s*framework\b|\bef\b
+179,Clean Architecture,Concept,clean architecture,\bclean\s*architecture\b
+180,Domain-Driven Design,Concept,ddd,\bddd\b|\bdomain-driven\s*design\b
+181,Jira / Trello,Tools,jira,\bjira\b|\btrello\b
+182,Confluence,Tools,confluence,\bconfluence\b

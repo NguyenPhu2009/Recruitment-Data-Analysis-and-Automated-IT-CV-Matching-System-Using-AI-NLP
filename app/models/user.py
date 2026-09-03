@@ -1,6 +1,5 @@
 from .database import db
-from datetime import datetime
-from sqlalchemy import NVARCHAR, VARCHAR, DateTime
+from sqlalchemy import NVARCHAR, VARCHAR, func
 
 class User(db.Model):
     __tablename__ = 'Users'
@@ -9,7 +8,7 @@ class User(db.Model):
     email = db.Column(VARCHAR(255), unique=True, nullable=False)
     password_hash = db.Column(VARCHAR(255), nullable=False)
     full_name = db.Column(NVARCHAR(255), nullable=True)
-    created_at = db.Column(DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=func.now())
 
     histories = db.relationship('CVMatchingHistory',
                                 backref='user',

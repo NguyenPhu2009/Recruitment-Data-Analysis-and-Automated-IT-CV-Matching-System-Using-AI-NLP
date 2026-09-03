@@ -1,6 +1,6 @@
 import os
 import re
-import pyodbc
+import pymysql  # Chuyển từ pyodbc sang pymysql
 import numpy as np
 import unicodedata
 import pickle
@@ -10,6 +10,22 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from underthesea import word_tokenize
 
+# ================= CẤU HÌNH DATABASE =================
+# Bạn hãy sửa lại thông tin này cho khớp với máy cục bộ của bạn
+DB_HOST = 'localhost'
+DB_USER = 'root'
+DB_PASSWORD = '200905'
+DB_NAME = 'ats_db'
+
+def get_db_connection():
+    return pymysql.connect(
+        host=DB_HOST,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        database=DB_NAME,
+        charset='utf8mb4',
+        cursorclass=pymysql.cursors.DictCursor
+    )
 
 def load_stopwords(filepath):
     print(f"⏳ Đang nạp danh sách từ dừng từ '{filepath}'...")
@@ -22,32 +38,21 @@ def load_stopwords(filepath):
     return stopwords
 
 
-def get_data_from_sql_server():
-    print("⏳ [1/6] Đang kết nối SQL Server Data Warehouse...")
-    conn_str = (
-        "Driver={ODBC Driver 17 for SQL Server};"
-        "Server=NGUYENANPHU\\MAYAO;"
-        "Database=ATS_Database;"
-        "Trusted_Connection=yes;"
-    )
-    conn = pyodbc.connect(conn_str)
-
-    # Ép pyodbc đọc chuẩn UTF-16LE cho NVARCHAR và xử lý đúng dữ liệu Tiếng Việt
-    conn.setdecoding(pyodbc.SQL_WCHAR, encoding='utf-16le')
-    conn.setdecoding(pyodbc.SQL_CHAR, encoding='windows-1258')
-    conn.setencoding(encoding='utf-16le')
-
+def get_data_from_mysql():
+    print("⏳ [1/6] Đang kết nối MySQL Data Warehouse...")
+    conn = get_db_connection()
     cursor = conn.cursor()
+
     # Chỉ lấy các dòng có dữ liệu req và desc
-    query = "SELECT title, [req], [desc] FROM Job_Postings WHERE [req] IS NOT NULL AND [desc] IS NOT NULL"
+    query = "SELECT title, `req`, `desc` FROM Job_Postings WHERE `req` IS NOT NULL AND `desc` IS NOT NULL"
     cursor.execute(query)
     rows = cursor.fetchall()
 
     corpus = []
     for row in rows:
-        title = row[0] if row[0] else ""
-        req = row[1] if row[1] else ""
-        desc = row[2] if row[2] else ""
+        title = row['title'] if row['title'] else ""
+        req = row['req'] if row['req'] else ""
+        desc = row['desc'] if row['desc'] else ""
         corpus.append(f"{title} {req} {desc}")
 
     cursor.close()
@@ -56,22 +61,62 @@ def get_data_from_sql_server():
     return corpus
 
 
-def clean_text_level2(text, stopwords):
+def make_safe_token(norm_str):
+    s = str(norm_str).lower()
+    s = s.replace('c#', 'c_sharp')
+    s = s.replace('c++', 'c_plus_plus')
+    s = s.replace('.net', 'dotnet')
+    s = s.replace('.', '')
+    s = s.replace(' ', '_')
+    s = s.replace('/', '_')
+    s = s.replace('-', '_')
+    return s
+
+
+def get_skill_patterns_from_mysql():
+    print("⏳ Đang tải từ điển Pattern Kỹ năng từ MySQL...")
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT skill_name, normalized_form, pattern FROM Skills_Dict")
+    skills = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    patterns = []
+    it_keywords = set()
+
+    for s in skills:
+        # Nếu chưa có pattern, tạo pattern mặc định bắt chính xác tên kỹ năng
+        raw_pattern = s['pattern'] if s['pattern'] else r'\b' + re.escape(s['skill_name'].lower()) + r'\b'
+
+        # Biến đổi normalized_form thành token an toàn (ví dụ "C#" -> "c_sharp")
+        base_norm = s['normalized_form'] if s['normalized_form'] else s['skill_name']
+        safe_norm = make_safe_token(base_norm)
+
+        try:
+            compiled = re.compile(raw_pattern, re.IGNORECASE)
+            patterns.append((compiled, safe_norm))
+            it_keywords.add(safe_norm)
+        except re.error as e:
+            print(f"⚠️ Lỗi compile regex cho '{s['skill_name']}': {e}")
+
+    it_keywords.add('it')
+    print(f"✅ Đã nạp thành công {len(patterns)} pattern kỹ năng.")
+    return patterns, it_keywords
+
+
+def clean_text_level2(text, stopwords, skill_patterns, it_keywords):
     text = unicodedata.normalize('NFC', text)
     text = re.sub(r'https?://\S+|www\.\S+', ' ', text)
 
-    text = re.sub(r'(?i)c#', 'c_sharp', text)
-    text = re.sub(r'(?i)c\+\+', 'c_plus_plus', text)
-    text = re.sub(r'(?i)\.net', 'dotnet', text)
-    text = re.sub(r'(?i)node\.js', 'nodejs', text)
-    text = re.sub(r'(?i)react\.js', 'reactjs', text)
-    text = re.sub(r'(?i)vue\.js', 'vuejs', text)
+    # Thay thế ĐỘNG toàn bộ kỹ năng bằng pattern từ CSDL (thay cho đoạn hardcode cũ)
+    for compiled_pattern, safe_norm in skill_patterns:
+        text = compiled_pattern.sub(f" {safe_norm} ", text)
 
     segmented_text = word_tokenize(text, format="text")
     segmented_text = segmented_text.lower()
 
     tokens = re.findall(r'[\w_]+', segmented_text)
-    it_keywords = {'c_sharp', 'c_plus_plus', 'dotnet', 'nodejs', 'reactjs', 'vuejs', 'it'}
 
     final_tokens = []
     for t in tokens:
@@ -104,15 +149,14 @@ def diagnose_vocab(processed_corpus, model, oov_words_to_check):
     print("=" * 60 + "\n")
 
 
-# Sửa lại hàm test để nó gọi trực tiếp đối tượng model.wv (KeyedVectors)
-def test_trained_model(wv_model, tfidf_model, stopwords, oov_threshold=0.3):
+def test_trained_model(wv_model, tfidf_model, stopwords, skill_patterns, it_keywords, oov_threshold=0.3):
     print("\n⏳ [6/6] Đang chạy kiểm thử mô hình với cơ chế Fallback...")
 
     mock_cv = "Sinh viên CNTT đam mê lập trình ứng dụng Web. Thành thạo ngôn ngữ C# và nền tảng .NET. Có kinh nghiệm xây dựng RESTful API và kết nối SQL Server."
     mock_jd = "Tuyển dụng Backend Developer. Yêu cầu ứng viên biết lập trình C++ hoặc C# và ASP.NET. Có tư duy thiết kế hệ thống cơ sở dữ liệu quan hệ."
 
-    cv_tokens = clean_text_level2(mock_cv, stopwords)
-    jd_tokens = clean_text_level2(mock_jd, stopwords)
+    cv_tokens = clean_text_level2(mock_cv, stopwords, skill_patterns, it_keywords)
+    jd_tokens = clean_text_level2(mock_jd, stopwords, skill_patterns, it_keywords)
 
     print(f"\n🔹 Tokens trích xuất từ CV: {cv_tokens}")
     print(f"🔹 Tokens trích xuất từ JD: {jd_tokens}")
@@ -129,7 +173,7 @@ def test_trained_model(wv_model, tfidf_model, stopwords, oov_threshold=0.3):
     print("\n" + "=" * 50)
     if avg_oov_ratio <= oov_threshold:
         print("🎯 PHƯƠNG PHÁP SỬ DỤNG: FastText + Word Mover's Distance (WMD)")
-        # Sửa lại wmdistance ở đây
+        # Vẫn giữ nguyên thuật toán WMD như yêu cầu của bạn
         distance = wv_model.wmdistance(cv_tokens, jd_tokens)
 
         similarity_score = 1 / (1 + distance) if distance != float('inf') else 0.0
@@ -149,12 +193,15 @@ def main():
     stopwords = load_stopwords(
         r"D:\Recruitment-Data-Analysis-and-Automated-IT-CV-Matching-System-Using-AI-NLP\data\external\vietnamese-stopwords.txt")
 
+    # Tải pattern kỹ năng từ Database
+    skill_patterns, it_keywords = get_skill_patterns_from_mysql()
+
     # 2. Get Data
-    raw_corpus = get_data_from_sql_server()
+    raw_corpus = get_data_from_mysql()
 
     # 3. Clean Text
     print("⏳ [2/6] Đang thực hiện Tiền xử lý văn bản Cấp 2 (Underthesea NLP & Stopwords)...")
-    processed_corpus = [clean_text_level2(doc, stopwords) for doc in raw_corpus]
+    processed_corpus = [clean_text_level2(doc, stopwords, skill_patterns, it_keywords) for doc in raw_corpus]
 
     # 4. Load Pre-trained FastText & Fine-tune
     print("⏳ [3/6] Đang nạp mô hình Pre-trained FastText tiếng Việt (cc.vi.300.bin)...")
@@ -186,11 +233,11 @@ def main():
 
     diagnose_vocab(
         processed_corpus, model,
-        oov_words_to_check=['lập_trình', 'ứng_dụng', 'thành_thạo', 'ngôn_ngữ',
-                            'nền_tảng', 'kinh_nghiệm', 'xây_dựng', 'kết_nối', 'nestjs']
+        oov_words_to_check=['lập_trình', 'ứng_dụng', 'c_sharp', 'c_plus_plus',
+                            'dotnet', 'nodejs', 'reactjs', 'kết_nối', 'nestjs']
     )
 
-    test_trained_model(model.wv, tfidf, stopwords)
+    test_trained_model(model.wv, tfidf, stopwords, skill_patterns, it_keywords)
 
 
 if __name__ == "__main__":

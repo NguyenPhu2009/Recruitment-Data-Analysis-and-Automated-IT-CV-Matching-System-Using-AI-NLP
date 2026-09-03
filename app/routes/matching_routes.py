@@ -1,14 +1,12 @@
 import os
 import json
-import uuid  # Thêm thư viện tạo chuỗi độc nhất
+import uuid
 from flask import Blueprint, jsonify, request, session
 from werkzeug.utils import secure_filename
 from ..utils.db_connector import DatabaseConnector
 from ..models.cv_matching_history import CVMatchingHistory
 from ..services.cv_extractor import extract_text_from_cv
-
-from ..services.ai_matcher import calculate_semantic_similarity
-from ..services.skill_extractor import extract_skills_from_text, extract_matched_and_missing_skills
+from ..services.ai_matcher import ai_engine
 
 matching_bp = Blueprint('matching', __name__)
 
@@ -32,7 +30,7 @@ def match_cv():
 
     jd_text = request.form.get('jd_text', type=str)
     if not jd_text or len(jd_text.strip()) < 10:
-        return jsonify({"status": "error", "message": "Vui lòng dán Mô tả công việc (JD) hợp lệ!"}), 400
+        return jsonify({"status": "error", "message": "Vui lòng dán mô tả công việc hợp lệ!"}), 400
 
     job_title = request.form.get('job_title', 'Vị trí tùy chỉnh')
     job_id = request.form.get('job_id', type=int)
@@ -56,20 +54,18 @@ def match_cv():
     if not cv_text or len(cv_text.strip()) < 50:
         return jsonify({
             "status": "error",
-            "message": "Không thể trích xuất văn bản từ PDF này. Vui lòng upload file PDF dạng text (không phải ảnh scan)."
+            "message": "Không thể trích xuất văn bản từ PDF này. Vui lòng upload file PDF dạng text."
         }), 400
 
-    jd_skills = extract_skills_from_text(jd_text)
 
-    matched_skills, missing_skills = extract_matched_and_missing_skills(cv_text, jd_skills)
+    result = ai_engine.analyze_matching(cv_text, jd_text)
 
-    ai_result = calculate_semantic_similarity(cv_text, jd_text, matched_skills)
-
-    skill_score = round((len(matched_skills) / len(jd_skills) * 100), 1) if jd_skills else 70.0
-    semantic_score = ai_result.get("score", 0.0)
-    exp_score = 75.0
-
-    overall_score = round(0.6 * skill_score + 0.3 * semantic_score + 0.1 * exp_score, 1)
+    overall_score = result["overall_score"]
+    skill_score = result["skill_score"]
+    semantic_score = result["semantic_score"]
+    exp_score = result["exp_score"]
+    matched_skills = result["matched_skills"]
+    missing_skills = result["missing_skills"]
 
     # 4. Lưu lịch sử
     user_id = session.get('user_id')
@@ -100,13 +96,13 @@ def match_cv():
         "exp_score": exp_score,
         "matched_skills": matched_skills,
         "missing_skills": missing_skills,
-        "method_used": ai_result.get("method", "wmd_fasttext"),
-        "oov_rate": ai_result.get("oov_rate", 0.0)
+        "method_used": result.get("method_used", "wmd_fasttext"),
+        "oov_rate": result.get("oov_rate", 0.0)
     }
 
-    if ai_result.get("method") == "tfidf_fallback":
+    if result.get("method_used") == "tfidf_fallback":
         response_data[
-            "warning"] = "Tỷ lệ từ vựng ngoài từ điển (OOV) cao, hệ thống tự động sử dụng phương án dự phòng TF-IDF để đảm bảo độ chính xác."
+            "warning"] = "Tỷ lệ từ vựng ngoài từ điển cao, hệ thống tự động sử dụng phương án dự phòng TF-IDF để đảm bảo độ chính xác."
 
     return jsonify(response_data), 200
 

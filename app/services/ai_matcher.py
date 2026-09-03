@@ -1,14 +1,70 @@
 import os
 import pickle
 import re
+import pymysql
+import unicodedata
 from gensim.models import KeyedVectors
 from sklearn.metrics.pairwise import cosine_similarity
+from underthesea import word_tokenize
 from app.services.skill_extractor import extract_skills_from_text
 from app.services.cv_extractor import extract_experience
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FASTTEXT_PATH = os.path.join(BASE_DIR, 'models_repository', 'fasttext_model.kv')
 TFIDF_PATH = os.path.join(BASE_DIR, 'models_repository', 'tfidf_model.pkl')
+
+
+def get_db_connection():
+    return pymysql.connect(
+        host='localhost',
+        user='root',
+        password='200905',
+        database='ats_db',
+        charset='utf8mb4',
+        cursorclass=pymysql.cursors.DictCursor
+    )
+
+
+def make_safe_token(norm_str):
+    s = str(norm_str).lower()
+    s = s.replace('c#', 'c_sharp').replace('c++', 'c_plus_plus').replace('.net', 'dotnet')
+    s = s.replace('.', '').replace(' ', '_').replace('/', '_').replace('-', '_')
+    return s
+
+
+def get_skill_patterns_from_mysql():
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT skill_name, normalized_form, pattern FROM Skills_Dict")
+        skills = cursor.fetchall()
+        cursor.close()
+        conn.close()
+
+        patterns = []
+        it_keywords = set()
+        for s in skills:
+            # Ưu tiên lấy pattern, nếu không có thì lấy chính skill_name
+            raw_pattern = s['pattern'] if s['pattern'] else r'\b' + re.escape(s['skill_name'].lower()) + r'\b'
+            base_norm = s['normalized_form'] if s['normalized_form'] else s['skill_name']
+            safe_norm = make_safe_token(base_norm)
+
+            try:
+                compiled = re.compile(raw_pattern, re.IGNORECASE)
+                patterns.append((compiled, safe_norm))
+                it_keywords.add(safe_norm)
+            except:
+                pass
+
+        it_keywords.add('it')
+        return patterns, it_keywords
+    except Exception as e:
+        print(f"⚠️ Lỗi khi nạp pattern từ DB trong ai_matcher: {e}")
+        return [], set()
+
+
+SKILL_PATTERNS, IT_KEYWORDS = get_skill_patterns_from_mysql()
+
 
 
 class AIModelLoader:
@@ -32,18 +88,27 @@ class AIModelLoader:
 
 
 def preprocess_for_model(text: str) -> list:
+    """Hàm tiền xử lý đồng bộ 100% với file train.py"""
     if not text:
         return []
-    text = text.lower()
 
-    text = re.sub(r'c#', 'c_sharp', text)
-    text = re.sub(r'c\+\+', 'cplusplus', text)
-    text = re.sub(r'\.net', 'dotnet', text)
-    text = re.sub(r'node\.js', 'nodejs', text)
+    text = unicodedata.normalize('NFC', text)
+    text = re.sub(r'https?://\S+|www\.\S+', ' ', text)
 
-    text = re.sub(r'[^a-z0-9_a-záàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ\s]', ' ', text)
-    tokens = text.split()
-    return [t for t in tokens if len(t) > 1]
+    for compiled_pattern, safe_norm in SKILL_PATTERNS:
+        text = compiled_pattern.sub(f" {safe_norm} ", text)
+
+    segmented_text = word_tokenize(text, format="text")
+    segmented_text = segmented_text.lower()
+
+    tokens = re.findall(r'[\w_]+', segmented_text)
+
+    final_tokens = []
+    for t in tokens:
+        if t in IT_KEYWORDS or len(t) > 1:
+            final_tokens.append(t)
+
+    return final_tokens
 
 
 def calculate_semantic_similarity(cv_text: str, jd_text: str, matched_skills: list = None) -> dict:
@@ -145,5 +210,6 @@ class AIMatchingEngine:
             "method_used": semantic_result["method"],
             "oov_rate": semantic_result["oov_rate"]
         }
+
 
 ai_engine = AIMatchingEngine()
