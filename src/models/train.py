@@ -1,7 +1,6 @@
 import os
 import re
-import pymysql  # Chuyển từ pyodbc sang pymysql
-import numpy as np
+import pymysql
 import unicodedata
 import pickle
 from collections import Counter
@@ -9,13 +8,23 @@ from gensim.models.fasttext import load_facebook_model
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from underthesea import word_tokenize
+from dotenv import load_dotenv
 
-# ================= CẤU HÌNH DATABASE =================
-# Bạn hãy sửa lại thông tin này cho khớp với máy cục bộ của bạn
-DB_HOST = 'localhost'
-DB_USER = 'root'
-DB_PASSWORD = '200905'
-DB_NAME = 'ats_db'
+load_dotenv()
+
+DB_HOST = os.environ.get('DB_HOST', 'localhost')
+DB_USER = os.environ.get('DB_USER', 'root')
+DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+DB_NAME = os.environ.get('DB_NAME', 'ats_db')
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+STOPWORDS_PATH = os.path.join(BASE_DIR, 'data', 'external', 'vietnamese-stopwords.txt')
+FASTTEXT_BIN_PATH = os.path.join(BASE_DIR, 'data', 'external', 'cc.vi.300.bin')
+MODELS_REPO_DIR = os.path.join(BASE_DIR, 'models_repository')
+FASTTEXT_SAVE_PATH = os.path.join(MODELS_REPO_DIR, 'fasttext_model.kv')
+TFIDF_SAVE_PATH = os.path.join(MODELS_REPO_DIR, 'tfidf_model.pkl')
+
 
 def get_db_connection():
     return pymysql.connect(

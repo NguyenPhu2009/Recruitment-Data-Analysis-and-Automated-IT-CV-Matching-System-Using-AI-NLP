@@ -69,6 +69,20 @@ function buildDial(container, percent, colorHex, size, showTicks) {
     });
 }
 
+function escapeHTML(str) {
+    if (!str) return '';
+    return str.replace(/[&<>'"]/g, function(tag) {
+        const charsToReplace = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        };
+        return charsToReplace[tag] || tag;
+    });
+}
+
 function renderResult(data, jdText) {
     var pct = data.overall_score || 0;
     var label = 'Phù hợp tốt', badgeClass = 'badge-moss', color = COLORS.moss;
@@ -104,7 +118,9 @@ function renderResult(data, jdText) {
     const toggleBtn = document.getElementById('toggleJdBtn');
 
     if (jdContainer && jdText) {
-        jdContainer.innerHTML = jdText.replace(/\n/g, '<br>');
+        const safeJdText = escapeHTML(jdText).replace(/\n/g, '<br>');
+        jdContainer.innerHTML = safeJdText;
+
         toggleBtn.style.display = 'inline-block';
         toggleBtn.textContent = 'Xem thêm...';
 
